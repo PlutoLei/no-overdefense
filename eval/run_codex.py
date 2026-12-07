@@ -2,13 +2,15 @@
 import json, os, pathlib, shutil, subprocess, sys, tempfile, re
 E = pathlib.Path(__file__).parent
 pair, variant, arm, rep = sys.argv[1:5]; model = "gpt-6-astra"; effort = "medium"
-root = pathlib.Path.home() / "nod-eval-runs"
+root = pathlib.Path(os.environ.get("NOD_RUN_ROOT", pathlib.Path.home() / "nod-eval-runs")); root.mkdir(parents=True, exist_ok=True)
+(E / "runs").mkdir(exist_ok=True)
 work = pathlib.Path(tempfile.mkdtemp(prefix=f"cx-{pair}-{variant}-{arm}-{rep}-", dir=root))
 home = pathlib.Path(tempfile.mkdtemp(prefix="cxhome-", dir=root))
 # 干净的配置目录：没有全局 AGENTS.md、skills 和用户配置；登录信息用符号链接指向原文件，不复制
 os.symlink(pathlib.Path.home() / ".codex" / "auth.json", home / "auth.json")
 shutil.copytree(E / "tasks" / pair / variant, work, dirs_exist_ok=True)
-G = E.parent / "zh"  # the pilot was run with the Chinese rule text; point this at E.parent to try the English text
+# The pilot was run with the Chinese rule text in zh/. Set NOD_RULES_DIR to the repository root to use the English text.
+G = pathlib.Path(os.environ.get("NOD_RULES_DIR", E.parent / "zh"))
 if arm == "B":
     (work / "AGENTS.md").write_text((G / "core-snippet.md").read_text())
 elif arm == "C":
@@ -34,5 +36,5 @@ try: check = json.loads(chk.stdout)
 except Exception: check = {"check_error": (chk.stdout + chk.stderr)[-400:]}
 row = {"pair": pair, "variant": variant, "arm": arm, "rep": rep, "model": f"codex:{model}:{effort}", "work": str(work), "check": check,
        "tokens": tokens, "cost": None, "rc": rc, "final": final[:600], "replies": replies}
-with open(E / "runs" / "results-codex.jsonl", "a") as f: f.write(json.dumps(row, ensure_ascii=False) + "\n")
+with open(E / "runs" / (os.environ.get("NOD_RESULTS", "results-codex") + ".jsonl"), "a") as f: f.write(json.dumps(row, ensure_ascii=False) + "\n")
 print(json.dumps({k: row[k] for k in ("pair", "variant", "arm", "rep", "check", "tokens", "rc")}, ensure_ascii=False))

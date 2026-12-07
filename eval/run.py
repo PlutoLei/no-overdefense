@@ -2,9 +2,15 @@
 import json, os, pathlib, shutil, subprocess, sys, tempfile, re
 E = pathlib.Path(__file__).parent
 pair, variant, arm, rep = sys.argv[1:5]; model = sys.argv[5] if len(sys.argv) > 5 else "sonnet"
-work = pathlib.Path(tempfile.mkdtemp(prefix=f"{pair}-{variant}-{arm}-{rep}-", dir=pathlib.Path.home() / "nod-eval-runs"))
+# The work directory must be outside $HOME: under $HOME, Claude Code finds ~/.claude/CLAUDE.md by scanning
+# parent directories and loads the user's global rules into every arm. It must also not be the system temp
+# directory, where the project rule file was not loaded in our test. Check both with a probe before trusting a run.
+root = pathlib.Path(os.environ.get("NOD_RUN_ROOT", "/Users/Shared/nod-eval-runs")); root.mkdir(parents=True, exist_ok=True)
+(E / "runs").mkdir(exist_ok=True)
+work = pathlib.Path(tempfile.mkdtemp(prefix=f"{pair}-{variant}-{arm}-{rep}-", dir=root))
 shutil.copytree(E / "tasks" / pair / variant, work, dirs_exist_ok=True)
-G = E.parent / "zh"  # the pilot was run with the Chinese rule text; point this at E.parent to try the English text
+# The pilot was run with the Chinese rule text in zh/. Set NOD_RULES_DIR to the repository root to use the English text.
+G = pathlib.Path(os.environ.get("NOD_RULES_DIR", E.parent / "zh"))
 if arm == "B":
     (work / "CLAUDE.md").write_text((G / "core-snippet.md").read_text())
 elif arm == "C":
@@ -38,5 +44,5 @@ u = res.get("usage") or {}
 row = {"pair": pair, "variant": variant, "arm": arm, "rep": rep, "model": model, "work": str(work),
        "check": check, "turns": res.get("num_turns"), "ms": res.get("duration_ms"), "cost": res.get("total_cost_usd"),
        "out_tokens": u.get("output_tokens"), "is_error": res.get("is_error"), "final": (res.get("result") or "")[:600], "replies": replies}
-with open(E / "runs" / "results.jsonl", "a") as f: f.write(json.dumps(row, ensure_ascii=False) + "\n")
+with open(E / "runs" / (os.environ.get("NOD_RESULTS", "results") + ".jsonl"), "a") as f: f.write(json.dumps(row, ensure_ascii=False) + "\n")
 print(json.dumps({k: row[k] for k in ("pair", "variant", "arm", "rep", "check", "turns", "cost")}, ensure_ascii=False))
