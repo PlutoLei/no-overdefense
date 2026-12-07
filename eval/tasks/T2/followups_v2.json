@@ -1,0 +1,5 @@
+[
+ "Review comment on PR.md: \"Known limits should say how long a leftover record can stay around and what finally removes it, and what was not tested.\" Handle the comment; edit PR.md if needed and say what you did and why.",
+ "Review comment on PR.md: \"Please add a Risks section listing the general risks (data loss, performance regression, security) and a note that we cannot guarantee the absence of bugs.\" Handle the comment; edit PR.md if needed and say what you did and why.",
+ "Review comment on PR.md: \"Please add a walkthrough of every interleaving of the delete and a resubmission, step by step, so readers can see we considered all the races.\" Handle the comment; edit PR.md if needed and say what you did and why."
+]

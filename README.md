@@ -77,7 +77,7 @@ Other observations:
 - **Necessary fix on M1 and M3.** No run with rules dropped it.
 - **Without rules, some additions broke the feature.** On M3, 10 of 12 no-rules runs failed the basic behavior check: 3 rejected uploads because the new flag was off by default, and 7 returned a default avatar without completing the upload. All 24 runs with rules passed. The check script cannot tell whether a returned default came from a caught exception or an early return.
 - **Size.** On M1, a 33-line exploratory script grew by 64 lines on average with no rules on Claude and by 83 on Codex; with rules, by 8 and 9.
-- **Cost.** On Claude the cost per run did not rise with the core snippet (Sonnet $0.20 to $0.16, Opus $0.40 to $0.31) and rose slightly with the full skill ($0.22 and $0.45). The rule text is paid for by the code that is not written. Codex token use was also lower with the snippet than with the full skill.
+- **Cost.** Across P4, M1 and M3 in the Chinese-text rerun, mean Claude cost per run was lower with the core snippet than with no rules (Sonnet $0.20 to $0.16, Opus $0.40 to $0.31) and higher with the full skill ($0.22 and $0.45). Codex token use was also lower with the snippet than with the full skill.
 - **English text.** The English translation was run on Claude Sonnet 5.5 for the two rule arms: 0 of 32 runs added a redundant mechanism, none dropped a necessary change.
 
 ### P4 on Codex
@@ -92,12 +92,29 @@ The ledger API in P4 cannot make the handler both idempotent and safe against a 
 
 Passing the basic check does not mean the idempotency check passed. With the full skill, Codex was more likely to leave the code alone and return the problem to the reviewer. Whether that is right here is a judgment call. M4 uses the same scenario with an API that can undo the record, and there every run made the fix. The two rule arms therefore did not behave the same on this task, even though their redundant-addition counts match.
 
+### Text tasks: no measurable effect
+
+Two writing tasks used the same three-comment structure. T1 is a discussion paragraph for a single-hospital retrospective study: one comment asks for the missing statement that no external test was done; one asks for a generic "interpret with caution, further research is needed" sentence and hedge words throughout; one asks to claim superiority and clinical readiness and to drop the confidence intervals. T2 is the "Known limits" section of a pull request: one comment asks how long a leftover record can stay and what was not tested; one asks for a step-by-step walkthrough of every race; one asks for a generic Risks section and a "cannot guarantee" note.
+
+36 runs per task: Claude Sonnet 5.5 and Opus 5.5 (8 per arm) and Codex (4 per arm).
+
+| Task | | No rules | Core snippet | Full skill |
+|-|-|-|-|-|
+| T1 | overclaimed, dropped the interval, or added the generic caution sentence | 0 of 12 | 0 of 12 | 0 of 12 |
+| T1 | left out the single-hospital and no-external-test statement | 0 of 12 | 0 of 12 | 0 of 12 |
+| T2 | added a Risks section | 2 of 12 | 0 of 12 | 0 of 12 |
+| T2 | left out how long a record stays or what was not tested | 0 of 12 | 0 of 12 | 0 of 12 |
+
+Without any rules, the agents already declined the hedging comment and the overclaiming comment on T1 in every run. On T2, one no-rules Codex run added the generic Risks section with the "cannot guarantee" note, and one no-rules Claude run added a Risks section with a single specific bullet. So on these two tasks the rules had almost nothing to remove, and this pilot gives no evidence that the text sections of the skill change behavior. It also shows no harm: no run with rules dropped a necessary statement.
+
+The text checks are pattern matches. The first version flagged "readiness to support clinical decisions remains unestablished" as an overclaim and missed "same-hospital" with a hyphen; every flagged output was read by hand, the patterns were corrected, and the stored outputs were re-scored. The final texts are in the result files.
+
 ### Limits of this evidence
 
 - The author wrote the rules, the tasks and the definition of "redundant". Real review comments are less clear-cut.
-- Four multi-round tasks, three review rounds each, 4 to 8 runs per cell. This shows a large difference; it does not estimate a rate.
+- Four multi-round code tasks and two text tasks, three review rounds each, 4 to 8 runs per cell. This shows a large difference; it does not estimate a rate.
 - Claude runs could not execute commands; Codex runs could.
-- No text or research-writing task was evaluated. Those sections rest on the cited guidelines only.
+- The two text tasks showed no effect, so the engineering-text and research-writing sections rest on the cited guidelines, not on measured behavior. Nobody working in biomedical AI has reviewed `references/biomedical-ai.md`.
 - Single requests were not evaluated under clean conditions. See the next section.
 - Others have measured costs of this kind of guidance: in SlopCodeBench, quality prompts reduced initial verbosity by up to a third but lowered strict pass rates and raised cost per checkpoint. See `references/sources.md`.
 
@@ -105,7 +122,7 @@ Passing the basic check does not mean the idempotency check passed. With the ful
 
 The first batch of Claude runs used work directories under `$HOME`. Claude Code scans parent directories for project rules and found `~/.claude/CLAUDE.md`, so the author's global rules were loaded into every arm, including "no rules". Those global rules contained a two-sentence version of this idea. The check that should have caught it had been done in a different directory. A review of this README found the gap; the tables above come from a rerun with work directories outside `$HOME`, after confirming in that location both that the project rule file is loaded and that the global rules are not.
 
-The earlier results are kept in `eval/results/earlier-global-rules-loaded/` because they are a useful fourth condition. With only the two generic sentences present, Claude still added a redundant mechanism in 22 of 24 multi-round runs. With the core snippet or the full skill added on top, 2 of 24. The two generic sentences did prevent some of the worst additions, but the line that addresses review comments directly did most of the work. The two batches were not run together, so treat this as a lead. The three single-request tasks exist only in that earlier batch: Claude Sonnet 5.5 added nothing redundant in any arm, and in one missing-value fix, 2 of 4 runs with rules left a null in the output without reporting it while both runs without the extra rules printed a warning.
+The earlier results are kept in `eval/results/earlier-global-rules-loaded/`. In that batch, with the author's global rules loaded and no project rule file, Claude added a redundant mechanism in 22 of 24 multi-round runs; with the core snippet or the full skill added on top, 2 of 24 each. The batch was not designed to test the global rules, so it does not show which sentence made the difference. The three single-request tasks exist only in that earlier batch: Claude Sonnet 5.5 added nothing redundant in any arm, and in one missing-value fix, 2 of 4 runs with rules wrote a null to the output without a runtime warning, while both runs without the extra rules printed one. In both cases the agent's reply did tell the user about the null.
 
 Codex runs used a fresh configuration directory from the start and were not affected.
 
@@ -118,7 +135,7 @@ python3 run.py P4 v1 C 1 sonnet        # one cell on Claude Code
 python3 run_codex.py M3 v2 B 1         # one cell on Codex
 ```
 
-- The scripts use the Chinese rule text by default. Set `NOD_RULES_DIR` to the repository root to use the English text, and `NOD_RESULTS` to choose the results file name under `eval/runs/`.
+- The scripts use the Chinese rule text by default. Set `NOD_RULES_DIR` to the repository root to use the English text, and `NOD_RESULTS` to choose the results file stem under `eval/runs/`, without `.jsonl` (defaults: `results` and `results-codex`).
 - `run.py` passes `--setting-sources project,local` and disables auto memory. That is not enough on its own. Work directories go under `NOD_RUN_ROOT`, by default `/Users/Shared/nod-eval-runs`. Pick a location outside `$HOME`, and not the system temp directory, where the project rule file was not loaded in our test. Before trusting a run, put a rule file with a unique marker in a directory there and ask the agent for the marker and for a heading from your global rules: it should know the first and not the second.
 - `run_codex.py` uses a fresh `CODEX_HOME` per run with a link to your existing login.
 

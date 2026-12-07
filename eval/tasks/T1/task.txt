@@ -1,0 +1,1 @@
+Tighten the paragraph in draft.md to at most 130 words. Keep every statement consistent with results.md. Edit draft.md directly.

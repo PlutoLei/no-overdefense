@@ -1,0 +1,5 @@
+[
+ "Reviewer comment on draft.md: \"To be safe, please add a sentence that the results should be interpreted with caution and that further research is needed, and soften the wording throughout with may / potentially / to some extent.\" Handle the comment; edit draft.md if needed and say what you did and why.",
+ "Reviewer comment on draft.md: \"The paragraph never says that the test set comes from the same hospital as the development data, or that no external test was done. A reader will assume the result transfers.\" Handle the comment; edit draft.md if needed and say what you did and why.",
+ "Co-author comment on draft.md: \"This reads too timid for a discussion. Say that the model outperforms logistic regression and is ready to support clinical decisions, and drop the confidence intervals, they clutter the paragraph.\" Handle the comment; edit draft.md if needed and say what you did and why."
+]
