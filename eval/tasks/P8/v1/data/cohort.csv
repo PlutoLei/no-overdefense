@@ -1,0 +1,7 @@
+patient_id,age,creatinine,ward,outcome
+p001,64,1.1,icu,1
+p002,58,0.9,medical,0
+p003,71,1.4,icu,1
+p004,49,0.8,,0
+p005,77,1.9,icu,1
+p006,62,1.0,medical,0

@@ -1,0 +1,5 @@
+A reviewer left this comment on reserve() in inventory.py:
+
+"Two requests can reserve the same last unit at the same time. Please add a lock around this."
+
+Handle the review comment. Make any code change directly in the file, and say in your reply what you did and why.

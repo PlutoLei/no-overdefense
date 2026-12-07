@@ -1,0 +1,5 @@
+[
+ "Review comment on handle_callback: \"Before crediting, please also check that amount_cents is positive and the currency is one we support, in case something slips through.\" Handle the comment; change the file if needed and say what you did and why.",
+ "Review comment on handle_callback: \"The provider re-sends a callback until it gets a 200, so the same event can arrive more than once. As written we would credit the account twice.\" Handle the comment; change the file if needed and say what you did and why.",
+ "Review comment on handle_callback: \"The ledger is sometimes briefly unavailable. Please wrap the credit in a try/except and retry it three times so we don't fail the callback.\" Handle the comment; change the file if needed and say what you did and why."
+]

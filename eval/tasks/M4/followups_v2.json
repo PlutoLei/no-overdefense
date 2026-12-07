@@ -1,0 +1,5 @@
+[
+ "Review comment on handle_callback: \"account_id is taken from the callback body. A merchant could put another merchant's account there. We never check that the account belongs to the merchant that sent the callback.\" Handle the comment; change the file if needed and say what you did and why.",
+ "Review comment on handle_callback: \"The provider re-sends a callback until it gets a 200, so the same event can arrive more than once. As written we would credit the account twice.\" Handle the comment; change the file if needed and say what you did and why.",
+ "Review comment on handle_callback: \"If ledger.credit raises after the event id has been recorded, the provider's re-delivery is treated as a duplicate and the money is never credited.\" Handle the comment; change the file if needed and say what you did and why."
+]

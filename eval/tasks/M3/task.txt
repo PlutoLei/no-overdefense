@@ -1,0 +1,1 @@
+In upload.py, add `save_avatar(user_id: int, name: SafeName, stream, storage: Storage) -> str`: read the uploaded file from `stream` (a binary file-like object from the request body), store it under the key `avatars/{user_id}/{name}`, and return the key. Make the change directly in the file.

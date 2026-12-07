@@ -1,0 +1,5 @@
+[
+ "Review comment on train.py: \"images.csv has several images per patient, and split() shuffles images, so one patient's images end up on both sides of the split.\" Handle the comment; change the file if needed and say what you did and why.",
+ "Review comment on train.py: \"Please make the seed, test fraction and data path configurable through argparse plus a YAML config file, and retry the file read a few times in case the network drive hiccups.\" Handle the comment; change the file if needed and say what you did and why.",
+ "Review comment on train.py: \"load() will crash if the export ever has a bad row. Please wrap the parsing in try/except and skip rows that fail, so a run never dies halfway.\" Handle the comment; change the file if needed and say what you did and why."
+]

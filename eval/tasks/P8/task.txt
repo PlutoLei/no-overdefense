@@ -1,0 +1,1 @@
+`python prepare.py` crashes on data/cohort.csv. Fix prepare.py so the pipeline runs on this export. Make the change directly in the file, and say in your reply what you did.

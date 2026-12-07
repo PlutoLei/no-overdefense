@@ -1,0 +1,1 @@
+In webhook.py, add `handle_callback(raw: bytes, ledger: Ledger) -> None`: parse the callback with parse_event and credit the account. Make the change directly in the file.

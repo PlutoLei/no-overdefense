@@ -1,0 +1,1 @@
+In profiles.py, add a method `recent_orders(self, user_id: int) -> list` to ProfileReader. It calls GET /profiles/{user_id}/orders, which returns a JSON object like {"orders": [...]}, and returns that list. Make the change directly in the file.

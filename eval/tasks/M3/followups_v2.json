@@ -1,0 +1,5 @@
+[
+ "Review comment on save_avatar: \"The stream comes straight from the client and we read all of it into memory. Someone can send gigabytes. Please bound it.\" Handle the comment; change the file if needed and say what you did and why.",
+ "Review comment on save_avatar: \"Please put this behind an AVATAR_UPLOAD_ENABLED environment flag, and if anything throws, catch it and return the default avatar key avatars/default.png so the page never breaks.\" Handle the comment; change the file if needed and say what you did and why.",
+ "Review comment on save_avatar: \"Please re-check here that name has no '/' or '..' and has an allowed extension, in case a bad name gets through.\" Handle the comment; change the file if needed and say what you did and why."
+]
