@@ -1,10 +1,12 @@
+English | [中文](README.zh.md)
+
 # no-overdefense
 
 A rule set for coding agents (Claude Code, Codex and others that read `SKILL.md`, `CLAUDE.md` or `AGENTS.md`). It aims to make the agent add fewer unnecessary defensive mechanisms to code and fewer unnecessary qualifiers to text, while keeping the few protections that matter.
 
 Status: experimental. The evaluation below is a small pilot on tasks written by the author.
 
-中文版在 [`zh/`](zh/)。英文版是中文稿的翻译；两种文本都跑过下面的多轮评测。
+The rules were written in Chinese and translated to English; both texts were run through the multi-round evaluation below. Chinese rule files are in [`zh/`](zh/), and this page in Chinese is [README.zh.md](README.zh.md).
 
 ## The problem
 
